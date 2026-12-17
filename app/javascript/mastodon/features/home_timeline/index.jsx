@@ -25,6 +25,7 @@ import ColumnHeader from '../../components/column_header';
 import StatusListContainer from '../ui/containers/status_list_container';
 
 import { ColumnSettings } from './components/column_settings';
+import { PublicTabTimeline } from './components/public_tab_timeline'; // [홈 탭]
 import { CriticalUpdateBanner } from './components/critical_update_banner';
 import { Announcements } from './components/announcements';
 import { AnnualReportTimeline } from '../annual_report/timeline';
@@ -43,7 +44,35 @@ const mapStateToProps = state => ({
   showAnnouncements: state.getIn(['announcements', 'show']),
 });
 
+// [홈 탭] 마지막으로 본 탭을 기억하는 브라우저 저장소 키
+const HOME_TAB_STORAGE_KEY = 'mastodon:home-tab';
+
+const readSavedTab = () => {
+  try {
+    return localStorage.getItem(HOME_TAB_STORAGE_KEY) === 'public' ? 'public' : 'home';
+  } catch {
+    return 'home'; // 저장소를 못 쓰는 환경이면 기본값
+  }
+};
+
 class HomeTimeline extends PureComponent {
+  // [홈 탭] 'home' = 홈(지금까지의 타임라인), 'public' = 퍼블릭(서버 전체의 "모" 글만)
+  state = {
+    tab: readSavedTab(),
+  };
+
+  handleTabChange = (tab) => {
+    this.setState({ tab });
+    try {
+      localStorage.setItem(HOME_TAB_STORAGE_KEY, tab);
+    } catch {
+      // 저장 실패해도 탭 전환은 그대로 동작
+    }
+  };
+
+  handleHomeTab = () => this.handleTabChange('home');
+  handlePublicTab = () => this.handleTabChange('public');
+
   static propTypes = {
     identity: identityContextPropShape,
     dispatch: PropTypes.func.isRequired,
@@ -167,7 +196,33 @@ class HomeTimeline extends PureComponent {
           <ColumnSettings />
         </ColumnHeader>
 
-        {signedIn ? (
+        {/* [홈 탭] 홈 / 퍼블릭 탭 */}
+        {signedIn && (
+          <div className='account__section-headline home-tabs' role='tablist'>
+            <button
+              type='button'
+              role='tab'
+              aria-selected={this.state.tab === 'home'}
+              className={classNames({ active: this.state.tab === 'home' })}
+              onClick={this.handleHomeTab}
+            >
+              <FormattedMessage id='home.tab.home' defaultMessage='Home' />
+            </button>
+            <button
+              type='button'
+              role='tab'
+              aria-selected={this.state.tab === 'public'}
+              className={classNames({ active: this.state.tab === 'public' })}
+              onClick={this.handlePublicTab}
+            >
+              <FormattedMessage id='home.tab.public' defaultMessage='Public' />
+            </button>
+          </div>
+        )}
+
+        {signedIn && this.state.tab === 'public' ? (
+          <PublicTabTimeline multiColumn={multiColumn} />
+        ) : signedIn ? (
           <StatusListContainer
             prepend={banners}
             alwaysPrepend

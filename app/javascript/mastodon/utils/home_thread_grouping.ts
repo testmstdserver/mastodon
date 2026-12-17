@@ -2,10 +2,13 @@
  * [답글 이어 보기] 홈 타임라인에서 글과 답글을 트위터처럼 세로선으로 잇는다.
  *
  * 하는 일:
- *   타임라인에 "원글"과 그 "답글"이 함께 있으면 한 덩어리로 모은다.
+ *   타임라인에 "원글"과 그 "답글"이 함께 있으면 한 줄로 이어 보여 준다.
  *   (작성자가 같든 다르든 상관없음 → 답글 관계를 보여 주는 것이 목적)
+ *   - 한 글에 답글이 여러 개면 "가장 먼저 달린 답글"만 이어 붙이고,
+ *     나머지 답글은 따로 보여 준다("OO님에게 답장" 표시).
+ *   - 따로 보인 답글에 또 답글이 달리면 그 밑으로 이어진다.
  *
- *   - 원글은 맨 위, 답글은 최신 답글이 위로 오게(최신 순서) 보여 준다.
+ *   - 원글은 맨 위, 답글은 시간 순서(최신 답글이 맨 아래)로 보여 준다.
  *   - 덩어리가 3개 이하 → 전부 보여 준다.
  *   - 4개 이상          → 원글 1개 + "더 많은 답글 보기" + 최신 답글 2개
  *   - 바로 위 글이 부모가 아닌 답글은 선 대신 "OO님에게 답장" 이 표시된다.
@@ -77,8 +80,38 @@ export function groupReplyThreads(
 ): GroupedTimeline {
   const inTimeline = new Set(ids.filter((id) => !isNonStatusId(id)));
 
-  // 1) 각 글의 "원글(root)" 찾기
-  //    부모 글이 지금 타임라인에 있으면 계속 위로 따라 올라간다.
+  const parentOf = (statusId: string) =>
+    (statuses.getIn([statusId, 'in_reply_to_id']) as string | null) ?? null;
+  const isReblog = (statusId: string) => !!statuses.getIn([statusId, 'reblog']);
+
+  // 1) 부모 글별로 "타임라인에 있는 답글" 모으기
+  const childrenOf = new Map<string, string[]>();
+  inTimeline.forEach((id) => {
+    if (isReblog(id)) return; // 부스트는 묶지 않음
+    const parentId = parentOf(id);
+    if (!parentId || !inTimeline.has(parentId)) return;
+
+    const list = childrenOf.get(parentId) ?? [];
+    list.push(id);
+    childrenOf.set(parentId, list);
+  });
+
+  // 2) "이어 붙일 부모" 찾기 (트위터 방식)
+  //    한 글에 답글이 여러 개면, 가장 먼저 달린 답글 하나만 부모 밑에 이어 붙인다.
+  //    나머지 답글은 이어 붙이지 않고 따로(자기가 맨 위인 새 묶음으로) 보여 준다.
+  //    → 따로 보인 답글에 또 답글이 달리면, 그 답글은 그 밑으로 이어진다.
+  const chainParentOf = (id: string): string | null => {
+    const parentId = parentOf(id);
+    if (!parentId || isReblog(id)) return null;
+
+    const siblings = childrenOf.get(parentId);
+    if (!siblings) return null; // 부모가 타임라인에 없음
+
+    const firstReply = [...siblings].sort(compareId)[0];
+    return firstReply === id ? parentId : null;
+  };
+
+  // 3) 각 글의 묶음 맨 위 글(root) 찾기: 이어 붙일 부모를 계속 따라 올라간다
   const rootOf = new Map<string, string>();
 
   const findRoot = (id: string): string => {
@@ -86,19 +119,13 @@ export function groupReplyThreads(
     if (cached) return cached;
 
     let current = id;
-    const visited = new Set<string>(); // 혹시 모를 무한 루프 방지
+    const visited = new Set<string>([id]); // 혹시 모를 무한 루프 방지
 
     for (;;) {
-      visited.add(current);
-      const status = statuses.get(current);
-      if (!status || status.get('reblog')) break; // 부스트는 묶지 않음
-
-      const parentId = status.get('in_reply_to_id') as string | null;
-      if (!parentId || !inTimeline.has(parentId) || visited.has(parentId)) {
-        break;
-      }
-
-      current = parentId;
+      const next = chainParentOf(current);
+      if (!next || visited.has(next)) break;
+      visited.add(next);
+      current = next;
     }
 
     rootOf.set(id, current);
@@ -138,24 +165,20 @@ export function groupReplyThreads(
     if (placed.has(root)) return; // 이미 넣은 덩어리
     placed.add(root);
 
-    // 원글은 맨 위, 답글은 "최신 답글이 위로" (최신 순서)
+    // 원글은 맨 위, 답글은 시간 순서 (오래된 → 최신, 최신 답글이 맨 아래)
     const sorted = [...group].sort(compareId); // 오래된 → 최신
     const first = sorted[0] as string;
-    const repliesNewestFirst = sorted.slice(1).reverse();
+    const replies = sorted.slice(1);
     const rootId = `home-thread:${root}`;
 
-    // 답글이 많으면 최신 2개만 보여 주고 나머지는 "더 많은 답글 보기"로 접는다
-    const shownReplies = repliesNewestFirst.slice(0, MAX_VISIBLE - 1);
-    const hiddenCount = repliesNewestFirst.length - shownReplies.length;
+    // 답글이 많으면 "가장 최신 2개"만 보여 주고 (시간 순서 유지)
+    // 그보다 오래된 답글은 "더 많은 답글 보기"로 접는다
+    const shownReplies = replies.slice(-(MAX_VISIBLE - 1));
+    const hiddenCount = replies.length - shownReplies.length;
     const hasGap = hiddenCount > 0;
 
     // 화면에 실제로 나올 글 순서
     const visible = [first, ...shownReplies];
-
-    const parentOf = (statusId?: string) =>
-      statusId
-        ? (statuses.getIn([statusId, 'in_reply_to_id']) as string | null)
-        : null;
 
     visible.forEach((memberId, i) => {
       const above = i === 1 && hasGap ? undefined : visible[i - 1]; // 접힌 자리 바로 아래면 "위 글 없음"
@@ -172,7 +195,7 @@ export function groupReplyThreads(
         //  - 그 외에는 바로 아래 글이 이 글의 답글일 때만 이어짐(status.jsx 가 판단)
         nextId:
           i === 0 && hasGap
-            ? sorted.find((id) => parentOf(id) === memberId)
+            ? sorted[1] // 묶음은 한 줄로 이어진 글이므로 두 번째 글이 원글의 답글
             : below,
         rootId,
       };

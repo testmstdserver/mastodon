@@ -16,8 +16,8 @@ import { useBreakpoint } from 'mastodon/features/ui/hooks/useBreakpoint';
 import { useIdentity } from 'mastodon/identity_context';
 
 import Links from './links';
+import { LocalPeople } from './local_people'; // [사람들] 서버 전체 사람 목록
 import Statuses from './statuses';
-import Suggestions from './suggestions';
 import Tags from './tags';
 
 const messages = defineMessages({
@@ -91,7 +91,7 @@ const Explore: React.FC<{ multiColumn: boolean }> = ({ multiColumn }) => {
       <Switch>
         <Route path='/explore/tags' component={Tags} />
         <Route path='/explore/links' component={Links} />
-        <Route path='/explore/suggestions' component={Suggestions} />
+        <Route path='/explore/suggestions' component={LocalPeople} />
         <Route exact path={['/explore', '/explore/posts']}>
           <Statuses multiColumn={multiColumn} />
         </Route>

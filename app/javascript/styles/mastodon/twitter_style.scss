@@ -10,6 +10,8 @@
 //   - 본문          : 15px / 줄간격 20px
 // ─────────────────────────────────────────────────────────────
 
+@use 'variables' as *;
+
 html {
   // 마스토돈 전체에서 쓰는 "프로필 사진 모서리" 값 (원래 8px → 동그라미)
   --avatar-border-radius: 50%;
@@ -152,5 +154,58 @@ html {
   &--first {
     top: calc(var(--tw-pad-y) + var(--tw-avatar) + 4px); // 사진 바로 아래부터
     height: calc(100% - (var(--tw-pad-y) + var(--tw-avatar) + 4px));
+  }
+}
+
+// ── 8. 좌우 레이아웃 바꾸기 (트위터처럼 메뉴는 왼쪽, 검색·글쓰기는 오른쪽) ──
+// HTML 순서는 그대로 두고, 화면에 보이는 순서(order)만 바꾼다.
+// 모바일(759px 이하)은 메뉴가 오른쪽에서 밀려 나오는 방식이라 건드리지 않는다.
+@media screen and (width >= $mobile-menu-breakpoint) {
+  .columns-area__panels {
+    // 메뉴 → 가운데 → 검색·글쓰기
+    .columns-area__panels__pane--navigational {
+      order: 1;
+      justify-content: flex-end; // 메뉴를 가운데 칸 쪽에 붙임
+    }
+
+    .columns-area__panels__main {
+      order: 2;
+    }
+
+    .columns-area__panels__pane--compositional {
+      order: 3;
+      justify-content: flex-start; // 검색·글쓰기를 가운데 칸 쪽에 붙임
+    }
+  }
+}
+
+// 화면이 좁아 메뉴가 붙어 보일 때(760~1174px): 메뉴 구분선을 가운데 쪽(오른쪽)으로
+@media screen and (width >= $mobile-menu-breakpoint) and (width < $no-gap-breakpoint) {
+  .columns-area__panels__pane--navigational .navigation-panel {
+    border-inline-start: 0;
+    border-inline-end: 1px solid var(--color-border-primary);
+  }
+}
+
+// ── 9. 홈 / 퍼블릭 탭 (트위터 "추천 / 팔로잉" 탭 모양) ─────────────
+.home-tabs {
+  button {
+    font-size: 15px;
+    line-height: 20px;
+
+    &:hover {
+      background: var(--color-bg-secondary);
+    }
+
+    // 선택된 탭: 굵게 + 아래 파란 막대를 조금 더 길고 두껍게
+    &.active {
+      font-weight: 700;
+
+      &::before {
+        width: 56px;
+        height: 4px;
+        border-radius: 999px;
+      }
+    }
   }
 }

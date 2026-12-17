@@ -13,6 +13,7 @@ import { groupReplyThreads } from '@/mastodon/utils/home_thread_grouping';
 
 const makeGetStatusIds = (pending = false) => createSelector([
   (state, { type }) => state.getIn(['settings', type], ImmutableMap()),
+  (state, { withoutReplies }) => !!withoutReplies, // [홈 탭] true 면 답글을 뺀다 ("모" 글만)
   (state, { type, maxItems }) => {
     const items = state.getIn(['timelines', type, pending ? 'pendingItems' : 'items'], ImmutableList());
 
@@ -23,11 +24,14 @@ const makeGetStatusIds = (pending = false) => createSelector([
     return items;
   },
   (state)           => state.get('statuses'),
-], (columnSettings, statusIds, statuses) => {
+], (columnSettings, withoutReplies, statusIds, statuses) => {
   return statusIds.filter(id => {
     if (isNonStatusId(id)) return true;
 
     const statusForId = statuses.get(id);
+
+    // [홈 탭] 퍼블릭 탭: 다른 글에 단 답글은 빼고, 스스로 맨 처음 글("모")만 남긴다
+    if (withoutReplies && statusForId.get('in_reply_to_id')) return false;
 
     // [채팅] DM(공개범위 direct)은 채팅 페이지에서만 보이도록 타임라인에서 뺀다 (내가 보낸 것 포함)
     if (statusForId.get('visibility') === 'direct') return false;
@@ -76,12 +80,13 @@ const makeMapStateToProps = () => {
    * @param {string} props.timelineId
    * @param {boolean} [props.initialLoadingState]
    * @param {number} [props.maxItems]
+   * @param {boolean} [props.withoutReplies] [홈 탭] true 면 답글을 빼고 "모" 글만
    */
-  const mapStateToProps = (state, { timelineId, initialLoadingState = true, maxItems }) => {
+  const mapStateToProps = (state, { timelineId, initialLoadingState = true, maxItems, withoutReplies }) => {
     // [답글 이어 보기] 원래 목록을 받은 뒤 → 덩어리 단위로 재배열
     const grouped = getGroupedTimeline(state, {
       type: timelineId,
-      statusIds: getStatusIds(state, { type: timelineId, maxItems }),
+      statusIds: getStatusIds(state, { type: timelineId, maxItems, withoutReplies }),
     });
 
     return {
@@ -91,7 +96,7 @@ const makeMapStateToProps = () => {
       isLoading: state.getIn(['timelines', timelineId, 'isLoading'], initialLoadingState),
       isPartial: state.getIn(['timelines', timelineId, 'isPartial'], false),
       hasMore:   state.getIn(['timelines', timelineId, 'hasMore']),
-      numPending: getPendingStatusIds(state, { type: timelineId }).size,
+      numPending: getPendingStatusIds(state, { type: timelineId, withoutReplies }).size,
     };
   };
 

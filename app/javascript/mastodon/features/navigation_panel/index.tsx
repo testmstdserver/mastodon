@@ -61,6 +61,19 @@ import { MoreLink } from './components/more_link';
 import { SignInBanner } from './components/sign_in_banner';
 import { Trends } from './components/trends';
 
+/**
+ * [메뉴 숨김] 왼쪽 메뉴에서 숨길 항목.
+ * true = 숨김, false = 보임. 다시 보이게 하려면 false 로 바꾸면 된다.
+ * (메뉴에서만 숨기는 것이고, 주소로 직접 들어가면 페이지는 열린다)
+ */
+const HIDDEN_MENU = {
+  trends: true, // 유행 중 (+ 메뉴 아래 유행 중 해시태그 목록)
+  liveFeed: true, // 실시간 피드
+  lists: true, // 리스트
+  followedTags: true, // 팔로우 중인 해시태그
+  collections: true, // 컬렉션
+};
+
 const messages = defineMessages({
   home: { id: 'tabs_bar.home', defaultMessage: 'Home' },
   notifications: {
@@ -319,7 +332,7 @@ export const NavigationPanel: React.FC<{ multiColumn?: boolean }> = ({
           </>
         )}
 
-        {trendsEnabled && (
+        {trendsEnabled && !HIDDEN_MENU.trends && (
           <li>
             <ColumnLink
               transparent
@@ -331,28 +344,29 @@ export const NavigationPanel: React.FC<{ multiColumn?: boolean }> = ({
           </li>
         )}
 
-        {(canViewFeed(signedIn, permissions, localLiveFeedAccess) ||
-          canViewFeed(signedIn, permissions, remoteLiveFeedAccess)) && (
-          <li>
-            <ColumnLink
-              transparent
-              to={
-                canViewFeed(signedIn, permissions, localLiveFeedAccess)
-                  ? '/public/local'
-                  : '/public/remote'
-              }
-              icon='globe'
-              iconComponent={PublicIcon}
-              isActive={isFirehoseActive}
-              text={intl.formatMessage(
-                canViewFeed(signedIn, permissions, localLiveFeedAccess) &&
-                  canViewFeed(signedIn, permissions, remoteLiveFeedAccess)
-                  ? messages.firehose
-                  : messages.firehose_singular,
-              )}
-            />
-          </li>
-        )}
+        {!HIDDEN_MENU.liveFeed &&
+          (canViewFeed(signedIn, permissions, localLiveFeedAccess) ||
+            canViewFeed(signedIn, permissions, remoteLiveFeedAccess)) && (
+            <li>
+              <ColumnLink
+                transparent
+                to={
+                  canViewFeed(signedIn, permissions, localLiveFeedAccess)
+                    ? '/public/local'
+                    : '/public/remote'
+                }
+                icon='globe'
+                iconComponent={PublicIcon}
+                isActive={isFirehoseActive}
+                text={intl.formatMessage(
+                  canViewFeed(signedIn, permissions, localLiveFeedAccess) &&
+                    canViewFeed(signedIn, permissions, remoteLiveFeedAccess)
+                    ? messages.firehose
+                    : messages.firehose_singular,
+                )}
+              />
+            </li>
+          )}
 
         {signedIn && (
           <>
@@ -368,11 +382,14 @@ export const NavigationPanel: React.FC<{ multiColumn?: boolean }> = ({
               <AnnualReportNavItem />
             </li>
 
-            <li role='separator' />
+            {/* [메뉴 숨김] 리스트·해시태그를 둘 다 숨기면 이 구분선도 필요 없으므로 같이 숨김 */}
+            {(!HIDDEN_MENU.lists || !HIDDEN_MENU.followedTags) && (
+              <li role='separator' />
+            )}
 
-            <ListPanel />
+            {!HIDDEN_MENU.lists && <ListPanel />}
 
-            <FollowedTagsPanel />
+            {!HIDDEN_MENU.followedTags && <FollowedTagsPanel />}
 
             <li>
               <ColumnLink
@@ -394,16 +411,18 @@ export const NavigationPanel: React.FC<{ multiColumn?: boolean }> = ({
                 text={intl.formatMessage(messages.bookmarks)}
               />
             </li>
-            <li>
-              <ColumnLink
-                transparent
-                to={`/@${account?.acct}/collections`}
-                icon='collections'
-                iconComponent={CollectionsIcon}
-                activeIconComponent={CollectionsActiveIcon}
-                text={intl.formatMessage(messages.collections)}
-              />
-            </li>
+            {!HIDDEN_MENU.collections && (
+              <li>
+                <ColumnLink
+                  transparent
+                  to={`/@${account?.acct}/collections`}
+                  icon='collections'
+                  iconComponent={CollectionsIcon}
+                  activeIconComponent={CollectionsActiveIcon}
+                  text={intl.formatMessage(messages.collections)}
+                />
+              </li>
+            )}
             {/* [채팅] 트위터 DM 같은 채팅 페이지 */}
             <li>
               <MessagesLink />
@@ -449,7 +468,7 @@ export const NavigationPanel: React.FC<{ multiColumn?: boolean }> = ({
 
       <div className='flex-spacer' />
 
-      <Trends />
+      {!HIDDEN_MENU.trends && <Trends />}
     </nav>
   );
 };
