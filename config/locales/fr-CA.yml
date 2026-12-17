@@ -677,24 +677,27 @@ fr-CA:
           title: Rappels de débogage
       providers:
         active: Actif
+        add_new: Ajouter un fournisseur
+        added: Le nouveau FASP a été ajouté avec succès. Vous pouvez maintenant l'activer.
+        adding_failed: Le serveur ne répond pas ou n'est pas un FASP. Veuillez vérifier le nom d'hôte.
+        already_exists: Le FASP ne peut pas être ajouté car il existe déjà.
         base_url: URL de base
         callback: Rappel
         capabilities: Capacités
         delete: Supprimer
         edit: Modifier un fournisseur
-        finish_registration: Terminer l'inscription
+        enable: Activer
+        enabled: Le FASP a été activé avec succès.
+        enabling_failed: L'activation du FASP a échoué. Il peut être temporairement indisponible.
+        manual_registration_required: Les FASP nécessitent un enregistrement manuel avant de pouvoir l'activer.
         name: Nom
         providers: Fournisseur
-        public_key_fingerprint: Empreinte de la clé publique
-        registration_requested: Inscription demandée
-        registrations:
-          confirm: Confirmer
-          description: Vous avez reçu une souscription d'un FSAF. Rejetez-la si vous ne l'avez pas initiée. Si c'est bien votre intention, comparez le nom et l'empreinte de la clé avant de confirmer la souscription.
-          reject: Rejeter
-          title: Confirmer la souscription au FSAF
+        register: Enregistrer
         sign_in: Se connecter
         status: État
         title: Fournisseurs de Services Auxiliaire du Fedivers
+        unused_providers: FASP non utilisés
+        used_providers: FASP activés
       title: FASP
     follow_recommendations:
       description_html: "<strong>Les recommandations d'abonnement aident les nouvelles personnes à trouver rapidement du contenu intéressant</strong>. Si un·e utilisateur·rice n'a pas assez interagi avec les autres pour avoir des recommandations personnalisées, ces comptes sont alors recommandés. La sélection est mise à jour quotidiennement depuis un mélange de comptes ayant le plus d'interactions récentes et le plus grand nombre d'abonné·e·s locaux pour une langue donnée."

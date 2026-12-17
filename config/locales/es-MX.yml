@@ -682,16 +682,8 @@ es-MX:
         capabilities: Capacidades
         delete: Eliminar
         edit: Editar proveedor
-        finish_registration: Terminar el registro
         name: Nombre
         providers: Proveedores
-        public_key_fingerprint: Huella digital de clave pública
-        registration_requested: Se solicitó el registro
-        registrations:
-          confirm: Confirmar
-          description: Has recibido un registro de un FASP. Recházalo si no lo iniciaste tú. Si lo comenzaste tú, compara cuidadosamente el nombre y la huella de la clave antes de confirmar el registro.
-          reject: Rechazar
-          title: Confirmar registro FASP
         sign_in: Iniciar sesión
         status: Estado
         title: Fediverse Auxiliary Service Providers (Proveedores de Servicio Auxiliares del Fediverso)

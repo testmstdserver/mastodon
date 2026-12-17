@@ -680,16 +680,8 @@ de:
         capabilities: Funktionen
         delete: Entfernen
         edit: Anbieter bearbeiten
-        finish_registration: Registrierung abschließen
         name: Name
         providers: Anbieter
-        public_key_fingerprint: Fingerabdruck des öffentlichen Schlüssels
-        registration_requested: Registrierung angefordert
-        registrations:
-          confirm: Bestätigen
-          description: Sie haben eine Registrierung von einer FASP erhalten. Lehnen Sie ab, wenn Sie dies nicht initiiert haben. Wenn Sie dies initiiert haben, vergleichen Sie Namen und Fingerabdruck vor der Bestätigung der Registrierung.
-          reject: Ablehnen
-          title: FASP-Registrierung bestätigen
         sign_in: Anmelden
         status: Status
         title: Fediverse Auxiliary Service Providers

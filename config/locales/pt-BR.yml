@@ -630,16 +630,8 @@ pt-BR:
         callback: Callback
         delete: Excluir
         edit: Editar provedor
-        finish_registration: Finalizar o cadastro
         name: Nome
         providers: Provedores
-        public_key_fingerprint: Impressão digital de chave pública
-        registration_requested: Cadastro solicitado
-        registrations:
-          confirm: Confirmar
-          description: Você recebeu um registro de um FASP. Rejeite se você não tiver iniciado isso. Se você iniciou isso, compare cuidadosamente o nome e a impressão digital da chave antes de confirmar o registro.
-          reject: Rejeitar
-          title: Confirmar o registro FASP
         sign_in: Entrar
         status: Estado
         title: Provedores de serviços auxiliares do Fediverso

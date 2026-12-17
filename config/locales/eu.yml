@@ -661,16 +661,8 @@ eu:
         capabilities: Gaitasunak
         delete: Ezabatu
         edit: Editatu hornitzailea
-        finish_registration: Izen-ematea bukatu
         name: Izena
         providers: Hornitzaileak
-        public_key_fingerprint: Gako publikoaren hatz-marka
-        registration_requested: Izen-ematea eskatuta
-        registrations:
-          confirm: Berretsi
-          description: Erregistro bat jaso duzu FASP batetik. Ukatu ez baduzu zuk zeuk abiarazi. Zuk abiarazi baduzu, alderatu arretaz izena eta gakoaren hatz-marka erregistroa berretsi aurretik.
-          reject: Ukatu
-          title: Berretsi FASP erregistroa
         sign_in: Hasi saioa
         status: Egoera
         title: Fedibertsoko zerbitzu osagarrien hornitzaileak

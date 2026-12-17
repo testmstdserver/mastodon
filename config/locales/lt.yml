@@ -988,6 +988,9 @@ lt:
   email_subscription_mailer:
     confirmation:
       action: Patvirtinkite el. pašto adresą
+    notification:
+      footer:
+        privacy_html: El. laiškai siunčiami iš %{domain} – serverio, kurį valdo „Mastodon“. Norėdami sužinoti, kaip šis serveris tvarko jūsų asmens duomenis, susipažinkite su <a href="%{privacy_policy_path}">Privatumo politika</a>.
   emoji_styles:
     auto: Automatinis
     native: Vietiniai
@@ -1362,6 +1365,8 @@ lt:
     warning:
       categories:
         spam: Šlamštas
+      explanation:
+        sensitive: Nuo šiol visi jūsų įkelti medijos failai bus pažymėti kaip konfidencialūs ir paslėpti už įspėjimo, kurį reikia patvirtinti paspaudimu.
       subject:
         disable: Jūsų paskyra %{acct} buvo užšaldyta
         none: Įspėjmas vartotojui %{acct}

@@ -666,21 +666,14 @@ zh-CN:
           title: 调试回调
       providers:
         active: 有效
+        add_new: 添加提供商
         base_url: 基础 URL
         callback: 回调
         capabilities: 能力
         delete: 删除
         edit: 编辑提供商
-        finish_registration: 完成注册
         name: 名称
         providers: 提供商
-        public_key_fingerprint: 公钥指纹
-        registration_requested: 已申请注册
-        registrations:
-          confirm: 确认
-          description: 你收到了来自FASP的注册。若你没有发起这个请求，请拒绝。若你发起了这个请求，请仔细比对名称和密钥指纹后再确认注册。
-          reject: 拒绝
-          title: 确认FASP注册
         sign_in: 登录
         status: 状态
         title: 联邦宇宙辅助服务提供商
@@ -817,6 +810,11 @@ zh-CN:
       delete: 删除
       destroyed_msg: 已成功删除管理订阅
       empty: 尚未订阅任何管理列表。
+      errors:
+        incompatible_format: Mastodon 无法识别指定 URL 处的文档。
+        incompatible_json: 指定 URL 处的 JSON 文档和此版本的 Mastodon 不兼容。
+        invalid_json: 指定 URL 处的 JSON 文档格式不正确。
+        unable_to_fetch: 获取指定 URL 时发生错误。
       last_synced_at: 上次同步时间
       list_action: 订阅类型
       list_actions:
@@ -841,6 +839,8 @@ zh-CN:
         apply_advisories: 自动应用警报
         apply_advisories_safely: 自动应用不会破坏关系的警报
         apply_retractions: 自动应用撤回
+      preflight:
+        continue: 继续
       priority: 优先级
       priority_hint: 管理订阅按优先级顺序逐个处理，编号较小的订阅会覆盖编号较大的订阅。
       retract_automatically: 自动撤回警报
@@ -850,6 +850,11 @@ zh-CN:
         edit: 编辑订阅
         empty: 此订阅尚未发布警报。
         title: 管理订阅：%{name}
+      subscription_type: 订阅类型
+      subscription_type_hint: 此处定义获取此订阅的格式和协议。通常在订阅的整个生命周期之中不应更改。仅当你充分了解相应情况时才应该更改。
+      subscription_types:
+        csv_list: CSV
+        json: JSON
       tabs:
         logs: 日志
         subscriptions: 订阅
